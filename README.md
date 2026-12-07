@@ -1,5 +1,8 @@
 # MantiJob
 
+[![CI](https://github.com/JorgeMantinan/MantiJob/actions/workflows/ci.yml/badge.svg)](https://github.com/JorgeMantinan/MantiJob/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 Web para encontrar trabajo (pensada para programadores) con filtros que no existen
 en los portales clásicos: **compatibilidad real con España**, zona horaria,
 tipo de contrato, prioridades arrastrables y listas propias.

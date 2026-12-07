@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Typecheck + build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Sintaxis del servidor
+        run: |
+          fail=0
+          while IFS= read -r f; do
+            echo "  node --check $f"
+            node --check "$f" || fail=1
+          done < <(find server scripts -name '*.js' -o -name '*.mjs' | sort)
+          exit $fail
+
+      - name: Tipos (TypeScript)
+        run: npm run typecheck
+
+      - name: Build de producción (Vite)
+        run: npm run build
+
+      - name: Subir el build como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 7
+
+  # El test visual (npm run smoke) necesita un navegador y levantar el
+  # servidor: se queda fuera de CI para que el pipeline sea determinista.
+  # Se ejecuta en local con:  npm run build && npm run start & npm run smoke
