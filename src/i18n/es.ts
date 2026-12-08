@@ -6,7 +6,7 @@ export const es: Record<string, string> = {
 
   // Barra de prioridades
   "priority.title": "Prioridades",
-  "priority.hint": "arrastra: lo de la izquierda manda",
+  "priority.hint": "arrastra: cuanto más a la izquierda, más importa",
   "priority.empty": "Sin criterios: se ordena por relevancia",
   "priority.add": "Añadir",
   "priority.allAdded": "Ya están todos los criterios",
@@ -30,6 +30,8 @@ export const es: Record<string, string> = {
   "filters.techOnly": "Solo empleo técnico (programador)",
   "filters.techOnlyHint": "Descarta ventas, marketing, RRHH y otros puestos no de desarrollo. Desmárcalo si quieres verlo todo.",
   "filters.region": "Dónde trabajar",
+  "filters.role": "Perfil de desarrollador",
+  "filters.roleHint": "Se combina con el nivel: Junior + Fullstack = «Fullstack Junior».",
   "filters.regionHint": "«Remoto mundial» se incluye solo si la marcas: es trabajo que SÍ puedes hacer desde España.",
   "filters.compat": "Compatibilidad con España",
   "filters.onlySpain": "Solo compatibles con España",
@@ -153,8 +155,6 @@ export const es: Record<string, string> = {
   "manual.subtitle": "Portales que no se pueden integrar por API (legalmente), abiertos con tu búsqueda ya escrita",
   "manual.whyTitle": "¿Por qué a mano?",
   "manual.whyBody": "Indeed, LinkedIn, Glassdoor e InfoJobs prohíben el scraping en sus condiciones. En vez de hacerlo ilegal, MantiJob te construye el enlace de búsqueda para que lo abras con un clic.",
-  "manual.usingQuery": "Usando tu búsqueda:",
-  "manual.changeQuery": "Cambiar en el buscador",
   "manual.defaultQuery": "programador",
   "manual.queryLabel": "Lo que buscas (se traduce a los enlaces de cada web)",
   "manual.queryPlaceholder": "Ej. Fullstack developer 3 años de experiencia remoto desde España para Estados Unidos",
@@ -172,8 +172,6 @@ export const es: Record<string, string> = {
   "manual.locationLabel": "ubicación que usa el enlace",
   "manual.open": "Abrir",
   "manual.loading": "Cargando enlaces…",
-  "manual.legalTitle": "Regla:",
-  "manual.legalBody": "Si una fuente tiene API oficial (InfoJobs, Adzuna, USAJOBS, Remotive, RemoteOK, Himalayas, Arbeitnow) se integra con claves o sin ellas; si no la tiene, se busca a mano. Nada de scraping fuera de sus términos.",
   "manual.residencyTitle": "Residencia:",
   "manual.residencyNote": "Ni Indeed ni LinkedIn dejan filtrar por requisito de residencia («Resident requirement»): el enlace abre la búsqueda y esos anuncios hay que descartarlos. En MantiJob sí están filtrados — usa «Solo compatibles con España» y verás cómo se marcan como 🚫 con la frase literal.",
 
@@ -241,7 +239,6 @@ export const es: Record<string, string> = {
   "profile.bestJobs": "Mejores empleos para ti",
   "profile.bestJobsShort": "Mejores",
   "profile.bestJobsHint": "Ordena primero por encaje contigo y después por salario, con los filtros de remoto desde España y solo ofertas compatibles.",
-  "profile.autosave": "Se guarda solo en este navegador (localStorage).",
   "profile.fitTitle": "Encaje con tu perfil (tecnologías, puestos, años y geografía)",
   "crit.fit": "Encaje contigo",
 

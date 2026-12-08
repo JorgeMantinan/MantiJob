@@ -6,7 +6,7 @@ export const en: Record<string, string> = {
 
   // Priority bar
   "priority.title": "Priorities",
-  "priority.hint": "drag: leftmost wins",
+  "priority.hint": "drag to rank: the further left, the more it counts",
   "priority.empty": "No criteria: sorted by relevance",
   "priority.add": "Add",
   "priority.allAdded": "Every criterion is already on the bar",
@@ -30,6 +30,8 @@ export const en: Record<string, string> = {
   "filters.techOnly": "Tech jobs only (developer)",
   "filters.techOnlyHint": "Drops sales, marketing, HR and other non-development roles. Untick to see everything.",
   "filters.region": "Where to work",
+  "filters.role": "Developer role",
+  "filters.roleHint": "Combines with the level: Junior + Fullstack = \"Fullstack Junior\".",
   "filters.regionHint": "“Worldwide remote” is only included when you tick it: that is work you CAN do from Spain.",
   "filters.compat": "Compatibility with Spain",
   "filters.onlySpain": "Only listings that work from Spain",
@@ -153,8 +155,6 @@ export const en: Record<string, string> = {
   "manual.subtitle": "Portals that cannot legally be integrated by API, opened with your query pre-filled",
   "manual.whyTitle": "Why manual?",
   "manual.whyBody": "Indeed, LinkedIn, Glassdoor and InfoJobs ban scraping in their terms. Instead of breaking them, MantiJob builds the search link so you can open it in one click.",
-  "manual.usingQuery": "Using your query:",
-  "manual.changeQuery": "Change in the search box",
   "manual.defaultQuery": "developer",
   "manual.queryLabel": "What you are looking for (translated into each site's link)",
   "manual.queryPlaceholder": "Eg. Fullstack developer 3 years experience remote from Spain for the United States",
@@ -172,8 +172,6 @@ export const en: Record<string, string> = {
   "manual.locationLabel": "location used by the link",
   "manual.open": "Open",
   "manual.loading": "Loading links…",
-  "manual.legalTitle": "Rule:",
-  "manual.legalBody": "If a source has an official API (InfoJobs, Adzuna, USAJOBS, Remotive, RemoteOK, Himalayas, Arbeitnow) it is integrated with or without keys; otherwise you search by hand. No scraping outside their terms.",
   "manual.residencyTitle": "Residency:",
   "manual.residencyNote": "Neither Indeed nor LinkedIn can filter by residency requirement (\"Resident requirement\"): the link opens the search and you discard those by hand. In MantiJob they ARE filtered — turn on \"Only listings that work from Spain\" and you will see them marked 🚫 with the literal wording.",
 
@@ -241,7 +239,6 @@ export const en: Record<string, string> = {
   "profile.bestJobs": "Best jobs for you",
   "profile.bestJobsShort": "Best",
   "profile.bestJobsHint": "Sorts by fit with you first and salary second, with remote-from-Spain filters and only compatible listings.",
-  "profile.autosave": "Saved automatically in this browser (localStorage).",
   "profile.fitTitle": "Fit with your profile (technologies, roles, years and geography)",
   "crit.fit": "Profile fit",
 

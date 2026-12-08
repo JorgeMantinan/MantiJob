@@ -158,6 +158,27 @@ try {
   await sleep(300);
   report.favCount = await page.$$eval("header button", (els) => els.map((e) => e.textContent || "").find((x) => /Saved|Guardados/.test(x)) || null);
 
+  report.rawKeys = await page.evaluate(() => {
+    const bad = [];
+    const re = /\b(filters|profile|manual|results|priority|crit|geo|level|verdict|card|lists|settings|ideas|panel|contract|footer|header|source)\.[a-zA-Z]/;
+    for (const el of document.querySelectorAll("body *")) {
+      const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent || "").trim());
+      const t = hasText ? el.textContent || "" : "";
+      if (t && re.test(t) && t.length < 300) bad.push(t.slice(0, 90));
+    }
+    return [...new Set(bad)].slice(0, 10);
+  });
+  const orderedBy = await page.evaluate(() => {
+    const el = [...document.querySelectorAll("div")].find((d) => (d.textContent || "").trim().startsWith("Ordenado por") || (d.textContent || "").trim().startsWith("Sorted by"));
+    return el ? el.textContent.trim().slice(0, 60) : null;
+  });
+  report.orderedBy = orderedBy;
+  report.orderedByHasSpace = orderedBy ? /:\s/.test(orderedBy.slice(0, 20)) : null;
+  report.hasAutosaveOrRegla = await page.evaluate(() => {
+    const t = document.body.innerText;
+    return { autosave: t.includes("localStorage"), regla: /Regla:\s*Si una fuente/.test(t), ruleEn: /Rule:\s*If a source/.test(t) };
+  });
+
   // Perfil + "Mejores empleos para ti"
   await page.evaluate(() => {
     const btn = [...document.querySelectorAll("header button")].find((b) => (b.getAttribute("title") || "") === "Perfil");

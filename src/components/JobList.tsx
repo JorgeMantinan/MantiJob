@@ -37,7 +37,7 @@ export function JobList({ onOpenFilters }: { onOpenFilters: () => void }) {
         </p>
         <div className="ml-auto flex items-center gap-2">
           <div className="hidden text-[11px] text-slate-400 md:block" title={t("priority.hint")}>
-            {t("results.orderedBy")}:
+            {t("results.orderedBy")}:{" "}
             {criteria.map((c, i) => (
               <span key={c.id} className="font-semibold text-slate-500 dark:text-slate-400">
                 {i > 0 && " › "}

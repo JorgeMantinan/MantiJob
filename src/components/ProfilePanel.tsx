@@ -267,8 +267,6 @@ export function ProfilePanel() {
         </button>
         <p className="mt-2 text-[10.5px] leading-relaxed text-slate-400">{t("profile.bestJobsHint")}</p>
       </section>
-
-      <p className="mt-4 text-[11px] text-slate-400">{t("profile.autosave")}</p>
     </PanelShell>
   );
 }

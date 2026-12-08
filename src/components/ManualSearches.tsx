@@ -141,10 +141,6 @@ export function ManualSearches() {
           </section>
         ))}
       </div>
-
-      <div className="mt-6 rounded-lg bg-slate-50 p-3 text-[11.5px] leading-relaxed text-slate-500 dark:bg-slate-900 dark:text-slate-400">
-        <strong>{t("manual.legalTitle")}</strong> {t("manual.legalBody")}
-      </div>
     </PanelShell>
   );
 }
