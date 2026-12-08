@@ -109,6 +109,8 @@ export interface RoleEntry {
 }
 
 export interface Profile {
+  id: string;
+  name: string;
   zone: string;
   workStart: number;
   workEnd: number;
@@ -123,6 +125,12 @@ export interface Profile {
   roles: RoleEntry[];
   /** Perfiles que buscas (ids de ROLES: fullstack, frontend...). */
   targetRoles: string[];
+}
+
+/** Colección de perfiles: el activo es el que se edita y con el que se puntúa. */
+export interface ProfilesState {
+  list: Profile[];
+  activeId: string;
 }
 
 export interface SourceStatus {

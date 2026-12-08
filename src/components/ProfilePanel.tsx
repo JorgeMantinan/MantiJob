@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useI18n } from "../i18n/I18nProvider";
 import { useApp } from "../state/store";
 import { PanelShell, Ico } from "./PanelShell";
@@ -53,12 +53,30 @@ function EntryRows({
 
 export function ProfilePanel() {
   const { t, lang } = useI18n();
-  const { profile, setProfile, setPanel, applyProfileMode } = useApp();
+  const {
+    profile,
+    setProfile,
+    setPanel,
+    applyProfileMode,
+    profiles,
+    activeProfileId,
+    setActiveProfile,
+    addProfile,
+    duplicateProfile,
+    renameProfile,
+    deleteProfile,
+  } = useApp();
 
   const [techName, setTechName] = useState("");
   const [techYears, setTechYears] = useState(2);
   const [roleName, setRoleName] = useState("");
   const [roleYears, setRoleYears] = useState(1);
+  const [nameDraft, setNameDraft] = useState(profile?.name || "");
+
+  // El nombre editable sigue al perfil activo
+  useEffect(() => setNameDraft(profile?.name || ""), [activeProfileId, profile?.name]);
+
+  const activeName = nameDraft.trim() || t("profile.defaultName");
 
   const addTech = () => {
     const name = techName.trim();
@@ -80,6 +98,60 @@ export function ProfilePanel() {
 
   return (
     <PanelShell title={t("profile.title")} subtitle={t("profile.subtitle")} onClose={() => setPanel(null)} wide>
+      {/* SELECTOR DE PERFILES */}
+      <section className="mb-4 rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+        <span className="label">{t("profile.myProfiles")}</span>
+        <div className="flex flex-wrap gap-1.5">
+          {profiles.map((p) => (
+            <button
+              key={p.id}
+              className={`chip max-w-[11rem] truncate ${p.id === activeProfileId ? "chip-on" : ""}`}
+              onClick={() => setActiveProfile(p.id)}
+              title={t("profile.editingThis")}
+            >
+              {p.name || t("profile.defaultName")}
+              {p.id === activeProfileId && <span className="ml-1 opacity-70">●</span>}
+            </button>
+          ))}
+          <button className="chip" onClick={() => addProfile(t("profile.newProfileName"))}>
+            + {t("profile.new")}
+          </button>
+          <button
+            className="chip"
+            onClick={() => duplicateProfile(activeProfileId, t("profile.copyName", { n: activeName }))}
+            title={t("profile.duplicateHint")}
+          >
+            ⧉ {t("profile.duplicate")}
+          </button>
+        </div>
+
+        <div className="mt-2.5 flex gap-1.5">
+          <input
+            className="input !py-1.5 !text-xs"
+            placeholder={t("profile.namePlaceholder")}
+            value={nameDraft}
+            onChange={(e) => setNameDraft(e.target.value)}
+            onFocus={(e) => e.currentTarget.select()}
+            onBlur={() => renameProfile(activeProfileId, nameDraft.trim())}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") renameProfile(activeProfileId, nameDraft.trim());
+            }}
+          />
+          <button
+            className="btn !text-rose-600 disabled:opacity-40"
+            disabled={profiles.length <= 1}
+            title={profiles.length <= 1 ? t("profile.deleteLast") : t("profile.deleteConfirm", { n: activeName })}
+            onClick={() => {
+              if (profiles.length <= 1) return;
+              if (window.confirm(t("profile.deleteConfirm", { n: activeName }))) deleteProfile(activeProfileId);
+            }}
+          >
+            {t("profile.delete")}
+          </button>
+        </div>
+        <p className="mt-2 text-[11px] leading-relaxed text-slate-400">{t("profile.multipleHint")}</p>
+      </section>
+
       {/* DÓNDE TRABAJO */}
       <section className="mb-5">
         <span className="label">{t("profile.whereFrom")}</span>

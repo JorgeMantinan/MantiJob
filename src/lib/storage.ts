@@ -1,4 +1,4 @@
-import type { Criterion, Filters, Job, List } from "./types";
+import type { Criterion, Filters, Job, List, Profile, ProfilesState } from "./types";
 import { defaultCriteria, defaultFilters } from "./filters";
 
 const K = {
@@ -9,6 +9,7 @@ const K = {
   filters: "mantijob.filters",
   criteria: "mantijob.criteria",
   ui: "mantijob.ui",
+  profiles: "mantijob.profiles",
 };
 
 function read<T>(key: string, fallback: T): T {
@@ -76,4 +77,7 @@ export const storage = {
 
   getUi: <T,>(fallback: T): T => read<T>(K.ui, fallback),
   setUi: (v: unknown) => write(K.ui, v),
+
+  getProfiles: (): ProfilesState | null => read<ProfilesState | null>(K.profiles, null),
+  setProfiles: (v: ProfilesState) => write(K.profiles, v),
 };

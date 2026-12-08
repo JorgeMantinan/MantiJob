@@ -184,6 +184,40 @@ try {
     }
   }
   report.profileEntries = await page.$$eval(".space-y-1\\.5 > div", (els) => els.length);
+
+  // Perfiles múltiples: duplicar, renombrar y cambiar de perfil activo
+  const chipsSel = "div.fixed.z-50 section:first-of-type .chip";
+  const beforeChips = await page.$$eval(chipsSel, (els) => els.map((e) => (e.textContent || "").trim()));
+  await page.evaluate(() => {
+    const b = [...document.querySelectorAll("div.fixed.z-50 button")].find((x) => (x.textContent || "").includes("Duplicar"));
+    b?.click();
+  });
+  await sleep(400);
+  const afterDup = await page.$$eval(chipsSel, (els) => els.map((e) => (e.textContent || "").trim()));
+  report.profiles = { before: beforeChips, afterDuplicate: afterDup, grew: afterDup.length === beforeChips.length + 1 };
+
+  const nameInput = await page.$('div.fixed.z-50 input[placeholder*="Nombre"]');
+  if (nameInput) {
+    await nameInput.click(); // al enfocar selecciona todo (onFocus -> select)
+    await page.keyboard.down("Control");
+    await page.keyboard.press("A");
+    await page.keyboard.up("Control");
+    await nameInput.type("Contractor USA", { delay: 15 });
+    await page.keyboard.press("Enter");
+    await sleep(300);
+  }
+  report.profiles.renamed = await page.$$eval(chipsSel, (els) => els.map((e) => (e.textContent || "").trim()));
+
+  // Volver al primer perfil
+  await page.evaluate(() => {
+    const chips = [...document.querySelectorAll("div.fixed.z-50 section:first-of-type .chip")];
+    chips[0]?.click();
+  });
+  await sleep(300);
+  report.profiles.switchedBack = await page.$$eval(chipsSel, (els) =>
+    els.map((e) => (e.textContent || "").trim()).filter((x) => (x.includes("●")))
+  );
+
   await page.evaluate(() => {
     const btn = [...document.querySelectorAll("button")].find((b) => (b.textContent || "").includes("Mejores empleos para ti"));
     if (btn) btn.click();

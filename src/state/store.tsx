@@ -7,7 +7,11 @@ import type { Lang, Theme } from "../lib/storage";
 
 export type PanelId = "lists" | "manual" | "settings" | "ideas" | "profile" | null;
 
+export const newProfileId = () => `p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+
 export const DEFAULT_PROFILE: Profile = {
+  id: "",
+  name: "",
   zone: "Europe/Madrid",
   workStart: 9,
   workEnd: 17,
@@ -59,6 +63,14 @@ interface AppCtx {
   // perfil
   profile: Profile;
   setProfile: (p: Partial<Profile>) => void;
+  /** Perfiles múltiples: el activo es el que se edita y con el que se puntúa. */
+  profiles: Profile[];
+  activeProfileId: string;
+  setActiveProfile: (id: string) => void;
+  addProfile: (name: string) => void;
+  duplicateProfile: (id: string, copyName: string) => void;
+  renameProfile: (id: string, name: string) => void;
+  deleteProfile: (id: string) => void;
   /** Aplica el modo "mejores empleos para ti" (filtros + orden por encaje). */
   applyProfileMode: () => void;
   // búsquedas manuales
@@ -88,10 +100,28 @@ export function AppProvider({ children, lang, theme }: { children: ReactNode; la
   const [criteria, setCriteria] = useState<Criterion[]>(() => storage.getCriteria());
   const [favorites, setFavorites] = useState<Job[]>(() => storage.getFavorites());
   const [lists, setLists] = useState<List[]>(() => storage.getLists());
-  const [profile, setProfileState] = useState<Profile>(() => {
-    const saved = storage.getUi<Partial<Profile>>(DEFAULT_PROFILE);
-    return { ...DEFAULT_PROFILE, ...saved, techs: saved.techs ?? [], roles: saved.roles ?? [], targetRoles: saved.targetRoles ?? [] };
+  const [profilesStore, setProfilesStore] = useState<{ list: Profile[]; activeId: string }>(() => {
+    const saved = storage.getProfiles();
+    if (saved && Array.isArray(saved.list) && saved.list.length) {
+      const activeId = saved.list.some((p) => p.id === saved.activeId) ? saved.activeId : saved.list[0].id;
+      return { list: saved.list, activeId };
+    }
+    // Migración: el perfil único antiguo pasa a ser el primer perfil
+    const old = storage.getUi<Partial<Profile>>(DEFAULT_PROFILE);
+    const first: Profile = {
+      ...DEFAULT_PROFILE,
+      ...old,
+      techs: old.techs ?? [],
+      roles: old.roles ?? [],
+      targetRoles: old.targetRoles ?? [],
+      id: newProfileId(),
+      name: "",
+    };
+    return { list: [first], activeId: first.id };
   });
+  const profiles = profilesStore.list;
+  const profile = profiles.find((p) => p.id === profilesStore.activeId) ?? profiles[0];
+  const activeProfileId = profile?.id ?? "";
   const [panel, setPanel] = useState<PanelId>(null);
   const [manual, setManual] = useState<ManualCategory[]>([]);
   const [manualLoading, setManualLoading] = useState(true);
@@ -101,7 +131,7 @@ export function AppProvider({ children, lang, theme }: { children: ReactNode; la
   useEffect(() => storage.setCriteria(criteria), [criteria]);
   useEffect(() => storage.setFavorites(favorites), [favorites]);
   useEffect(() => storage.setLists(lists), [lists]);
-  useEffect(() => storage.setUi(profile), [profile]);
+  useEffect(() => storage.setProfiles(profilesStore), [profilesStore]);
 
   // --- fuentes disponibles (una vez) ---
   useEffect(() => {
@@ -192,7 +222,47 @@ export function AppProvider({ children, lang, theme }: { children: ReactNode; la
     );
   }, []);
 
-  const setProfile = useCallback((p: Partial<Profile>) => setProfileState((old) => ({ ...old, ...p })), []);
+  const setProfile = useCallback((p: Partial<Profile>) => {
+    setProfilesStore((s) => ({ ...s, list: s.list.map((x) => (x.id === s.activeId ? { ...x, ...p } : x)) }));
+  }, []);
+
+  const setActiveProfile = useCallback((id: string) => {
+    setProfilesStore((s) => (s.list.some((x) => x.id === id) ? { ...s, activeId: id } : s));
+  }, []);
+
+  const addProfile = useCallback((name: string) => {
+    const p: Profile = { ...DEFAULT_PROFILE, id: newProfileId(), name };
+    setProfilesStore((s) => ({ list: [...s.list, p], activeId: p.id }));
+  }, []);
+
+  const duplicateProfile = useCallback((id: string, copyName: string) => {
+    setProfilesStore((s) => {
+      const src = s.list.find((x) => x.id === id);
+      if (!src) return s;
+      const copy: Profile = {
+        ...src,
+        id: newProfileId(),
+        name: copyName,
+        techs: src.techs.map((t) => ({ ...t })),
+        roles: src.roles.map((r) => ({ ...r })),
+        targetRoles: [...src.targetRoles],
+      };
+      return { list: [...s.list, copy], activeId: copy.id };
+    });
+  }, []);
+
+  const renameProfile = useCallback((id: string, name: string) => {
+    setProfilesStore((s) => ({ ...s, list: s.list.map((x) => (x.id === id ? { ...x, name } : x)) }));
+  }, []);
+
+  const deleteProfile = useCallback((id: string) => {
+    setProfilesStore((s) => {
+      if (s.list.length <= 1) return s;
+      const list = s.list.filter((x) => x.id !== id);
+      const activeId = s.activeId === id ? list[0].id : s.activeId;
+      return { list, activeId };
+    });
+  }, []);
 
   const applySearch = useCallback(() => setSearch(searchInput.trim()), [searchInput]);
 
@@ -266,6 +336,13 @@ export function AppProvider({ children, lang, theme }: { children: ReactNode; la
       toggleInList,
       profile,
       setProfile,
+      profiles,
+      activeProfileId,
+      setActiveProfile,
+      addProfile,
+      duplicateProfile,
+      renameProfile,
+      deleteProfile,
       applyProfileMode,
       setPanel,
       panel,
@@ -277,7 +354,8 @@ export function AppProvider({ children, lang, theme }: { children: ReactNode; la
   }, [
     jobs, loading, error, demo, fetchedAt, sources, sourceInfo, search, searchInput, applySearch, filters,
     patchFilters, resetFilters, criteria, addCriterion, removeCriterion, flipCriterion, moveCriterion,
-    favorites, isFavorite, toggleFavorite, lists, createList, deleteList, toggleInList, profile, setProfile,
+    favorites, isFavorite, toggleFavorite, lists, createList, deleteList, toggleInList, profilesStore, profile, setProfile,
+    activeProfileId, setActiveProfile, addProfile, duplicateProfile, renameProfile, deleteProfile,
     applyProfileMode, panel, manual, manualLoading, lang, theme,
   ]);
 
