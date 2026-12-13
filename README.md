@@ -8,11 +8,26 @@ en los portales clásicos: **compatibilidad real con España**, zona horaria,
 tipo de contrato, prioridades arrastrables y listas propias.
 
 ```
-npm install
-npm run dev        → http://localhost:5173  (API en :3001)
-npm run build && npm run start   → producción en http://localhost:3001
-npm run smoke      → test visual en Edge headless (capturas en scripts/)
+npm install                                   # o: pnpm install
+npm run dev                                   → http://localhost:5173  (API en :3001)
+npm run build && npm run start                → producción en http://localhost:3001
+npm run smoke                                 → test visual en Edge headless
+npm run i18n                                  → comprueba traducciones
 ```
+
+**Con pnpm** (10+) funciona igual: `pnpm install && pnpm run dev`.
+Detalle importante: pnpm **bloquea por seguridad** los scripts de compilación de
+las dependencias (medida contra los gusanos de 2025-2026 como *Shai-Hulud* y
+*ChainDrop*), y Vite necesita que `esbuild` ejecute su `postinstall`. Por eso
+existe `pnpm-workspace.yaml`, que aprueba **solo** `esbuild`:
+
+```yaml
+allowBuilds:
+  esbuild: true
+```
+
+Si algún día añades una dependencia con build propio (p. ej. `sharp`), tendrás
+que aprobarla con `pnpm approve-builds`.
 
 ## Qué pediste y dónde está
 

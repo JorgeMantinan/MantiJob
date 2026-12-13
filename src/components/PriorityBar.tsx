@@ -31,7 +31,10 @@ export function PriorityBar() {
     <div className="card mx-4 mt-3 px-3 py-2.5 lg:mx-6">
       <div className="flex items-center gap-3 overflow-x-auto pb-1">
         <div className="hidden shrink-0 items-center gap-2 md:flex">
-          <span className="text-[11px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400">
+          <span
+            className="cursor-help text-[11px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
+            title={t("priority.hint")}
+          >
             {t("priority.title")}
           </span>
           <span className="text-[11px] text-slate-400 dark:text-slate-500">← {t("priority.hint")}</span>

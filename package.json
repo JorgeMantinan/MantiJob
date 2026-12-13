@@ -5,7 +5,7 @@
   "type": "module",
   "description": "MantiJob - Buscador de empleo con filtros por geografía, zona horaria, salario, prioridades y listas",
   "scripts": {
-    "dev": "concurrently -k -n server,client \"npm:dev:server\" \"npm:dev:client\"",
+    "dev": "concurrently -k -n server,client \"node --watch server/index.js\" \"vite\"",
     "dev:server": "node --watch server/index.js",
     "dev:client": "vite",
     "build": "vite build",

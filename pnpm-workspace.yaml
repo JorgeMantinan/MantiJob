@@ -1,0 +1,16 @@
+# Configuración de pnpm (v10+ / v11)
+#
+# pnpm NO ejecuta los scripts de compilación de las dependencias por defecto:
+# es la principal medida de seguridad frente a gusanos como Shai-Hulud /
+# ChainDrop (2025-2026), que se aprovechan justo de los `postinstall`.
+#
+# Aquí se aprueban solo los que este proyecto necesita de verdad.
+# Ver: https://pnpm.io/supply-chain-security
+allowBuilds:
+  esbuild: true
+
+# Extras recomendados por la propia documentación de pnpm (los activa la
+# versión instalada si están soportados; si tu pnpm no los conoce, los ignora):
+#   minimumReleaseAge: 1440   # no instalar versiones publicadas hace <24 h
+#   blockExoticSubdeps: true  # sin deps transitivas desde git/tarball
+#   trustPolicy: no-downgrade
