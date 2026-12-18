@@ -1,5 +1,7 @@
 # MantiJob
 
+> 🇬🇧 [English](README.en.md) · 🇪🇸 Español
+
 [![CI](https://github.com/JorgeMantinan/MantiJob/actions/workflows/ci.yml/badge.svg)](https://github.com/JorgeMantinan/MantiJob/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -10,8 +12,11 @@ tipo de contrato, prioridades arrastrables y listas propias.
 ```
 npm install                                   # o: pnpm install
 npm run dev                                   → http://localhost:5173  (API en :3001)
+npm run dev:server                            → solo la API, :3001 (node --watch)
+npm run dev:client                            → solo la web, :5173 (Vite)
+npm run typecheck                             → comprobación de tipos (tsc --noEmit)
 npm run build && npm run start                → producción en http://localhost:3001
-npm run smoke                                 → test visual en Edge headless
+npm run smoke                                 → test visual en Edge headless (Windows)
 npm run i18n                                  → comprueba traducciones
 ```
 
@@ -28,6 +33,36 @@ allowBuilds:
 
 Si algún día añades una dependencia con build propio (p. ej. `sharp`), tendrás
 que aprobarla con `pnpm approve-builds`.
+
+## Requisitos
+
+- **Node.js 24** (la versión que fija CI en `.github/workflows/ci.yml`).
+- `npm` o **pnpm 10+** (con `pnpm-workspace.yaml` que aprueba el build de
+  `esbuild`).
+- Navegador para el test visual: **Windows con Microsoft Edge** — `npm run smoke`
+  usa la ruta fija
+  `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`
+  (`scripts/smoke.mjs`) y necesita el servidor levantado (`npm run start`); en
+  Linux/macOS no funciona y por eso queda fuera de CI.
+- Ninguna clave de API es obligatoria: sin `.env` funcionan las 5 fuentes
+  abiertas.
+
+## Instalación
+
+```bat
+npm install          :: o: pnpm install
+copy .env.example .env
+```
+
+Todas las claves de `.env.example` son **opcionales y gratuitas**; sin ellas la
+web sigue funcionando con las fuentes abiertas:
+
+| Clave | Qué aporta |
+|---|---|
+| `INFOJOBS_CLIENT_ID` · `INFOJOBS_CLIENT_SECRET` | España — InfoJobs ([developer.infojobs.net](https://developer.infojobs.net)) |
+| `ADZUNA_APP_ID` · `ADZUNA_APP_KEY` | España/Europa — Adzuna, 250 búsquedas/día gratis ([developer.adzuna.com](https://developer.adzuna.com)) |
+| `USAJOBS_API_KEY` · `USAJOBS_USER_EMAIL` | EE.UU. — USAJOBS; el email es tu User-Agent ([developer.usajobs.gov](https://developer.usajobs.gov)) |
+| `HIMALAYAS_API_KEY` | Opcional: sube el rate limit de Himalayas (sin clave va más lento) |
 
 ## Qué pediste y dónde está
 
@@ -108,24 +143,43 @@ Claves en `.env` (plantilla en `.env.example`). Sin claves funcionan 5 fuentes.
 Atribución obligatoria en el pie: Remotive, Remote OK, Himalayas, Arbeitnow,
 Jobicy y los portales respectivos.
 
+## API (`server/index.js`)
+
+Sin autenticación y en el mismo origen que la web; en producción Express sirve
+además el build de `dist/`:
+
+| Método y ruta | Qué devuelve |
+|---|---|
+| `GET /api/jobs` | Ofertas agregadas de todas las fuentes, normalizadas y clasificadas. Query: `search`, `regions` (`es,eu,us,worldwide,latam,other`), `zone` (p. ej. `Europe/Madrid`) y `minOverlap` (horas mínimas de solape horario). Caché de 15 min; si fallan todas las fuentes devuelve el dataset de demo. |
+| `GET /api/sources` | Estado por fuente (ok/fallo, número de ofertas, error). |
+| `GET /api/manual-searches` | Categorías de búsquedas a mano (enlaces profundos a portales). |
+| `GET /api/rates` | Tipos de cambio del BCE y factor neto→bruto. |
+| `GET /api/health` | `{ ok, now }` — sondeo de vida. |
+
 ## Estructura
 
 ```
 server/                Express (JS, sin build)
-  index.js             /api/jobs · /api/sources · /api/manual-searches
+  index.js             /api/jobs · /api/sources · /api/manual-searches · /api/rates · /api/health
   lib/geo.js           veredicto España + solape horario IANA
-  lib/salary.js        normalización a €/año
+  lib/salary.js        normalización a €/año + tipos de cambio del BCE
   lib/detect.js        seniority, años, horas, contrato, stack
   lib/normalize.js     fuente → Job canónico (dedupe incluido)
-  sources/*.js         adaptadores por portal
+  lib/cache.js         caché en memoria de /api/jobs (15 min)
+  lib/util.js          loadEnv y utilidades
+  sources/*.js         adaptadores por portal (8 fuentes + index)
   data/manual-searches.js  enlaces profundos categorizados
   data/demo.js         dataset de respaldo si todas las fuentes fallan
 src/                   React 19 + TypeScript (Vite)
-  lib/filters.ts       filtros + ordenación por prioridades
+  App.tsx · main.tsx   raíz de la app
+  lib/                 api, filters, format, query, storage, types
   state/store.tsx      estado global + persistencia localStorage
-  components/          Header, PriorityBar, FilterPanel, JobCard, paneles
-  i18n/                es.ts · en.ts (sin dependencias)
-scripts/smoke.mjs      test visual con Edge headless
+  components/          Header, PriorityBar, FilterPanel, JobCard, JobList,
+                       paneles (Lists, Profile, Settings, ManualSearches…)
+  i18n/                es.ts · en.ts · I18nProvider (sin dependencias)
+  styles/index.css     Tailwind v4
+scripts/i18n-check.mjs comprueba claves ES/EN (npm run i18n)
+scripts/smoke.mjs      test visual con Edge headless (npm run smoke)
 docs/STACK.md          investigación de tecnologías
 ```
 
@@ -138,6 +192,38 @@ al final**, nunca ocupan el primer puesto.
 
 Por defecto: `Salario ↓ · Compat. España ↓ · Solape horario ↓ · Horas/semana ↑ · Antigüedad ↓`.
 Se pueden añadir: Relevancia, Nivel, Años encajados.
+
+## Despliegue
+
+- **Manual, en tu PC**: `npm run build` (Vite → `dist/`) y después
+  `npm run start` (`node server/index.js`, puerto 3001). Express sirve `dist/`
+  y hace *fallback* a `index.html` para cualquier ruta que no sea `/api`.
+- **Sin Docker, sin Vercel ni servicios externos**: un único proceso que a la
+  vez expone la API y la web estática; pensada para correr en local.
+- Las variables se leen de `.env` **al arrancar** el servidor (`loadEnv()` en
+  `server/lib/util.js`, sin dependencias); si cambias una clave, reinicia el
+  servidor (`npm run dev:server` ya lo hace solo con `node --watch`).
+
+## Checks y tests
+
+```bat
+npm run typecheck   :: tsc --noEmit: tipos de la web
+npm run i18n        :: i18n-check.mjs: toda clave t("...") existe en ES y EN
+npm run smoke       :: smoke.mjs: Edge headless (Windows, con el servidor levantado)
+```
+
+- **No hay Jest ni pytest**: la batería es typecheck + i18n + build (+ el smoke
+  visual en local).
+- **`npm run smoke`** (`scripts/smoke.mjs`) abre la web en Edge headless y
+  comprueba que salgan ofertas, que se rendericen filtros y prioridades, el
+  panel de búsquedas manuales, el cambio a inglés y el modo oscuro; imprime un
+  **informe JSON** con los errores de consola y las capturas de `scripts/smoke-*.png`
+  (no sale con código de error: revisa el JSON). Usa la ruta fija de Edge de
+  Windows y necesita `npm run build && npm run start` previos.
+- **CI** (`.github/workflows/ci.yml`, push/PR a `main`): Node 24 → `npm ci`,
+  `node --check` de la sintaxis de `server/` y `scripts/`, `npm run typecheck`,
+  `npm run build` y subida de `dist/` como artefacto (7 días). El smoke queda
+  fuera de CI a propósito, para que el pipeline sea determinista.
 
 ## Roadmap sugerido
 
